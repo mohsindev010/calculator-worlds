@@ -5,8 +5,7 @@
 //   - user site     https://USER.github.io/        -> BASE_PATH=
 //
 // With DATABASE_URL set, the CMS's pages, tool texts, homepage stories and header & footer are
-// built in. On Vercel the build stops if the database can't be read, so the live site keeps its
-// last good version instead of losing the CMS content.
+// built in. (On Vercel the live site is served by server.js, so this output is only a static copy.)
 require('./lib/env');
 const fs = require('fs');
 const path = require('path');
@@ -42,7 +41,6 @@ async function main() {
     try {
       siteData = await loadSiteData();
     } catch (err) {
-      if (process.env.VERCEL) throw new Error(`Could not read the CMS content: ${err.message}`);
       console.warn(`Could not read the CMS content, building with the built-in copy: ${err.message}`);
     }
   } else {
