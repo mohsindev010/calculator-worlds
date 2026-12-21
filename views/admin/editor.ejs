@@ -1,0 +1,202 @@
+<%- include('_top') %>
+<% const isArticle = kind === 'article'; const isTool = kind === 'tool'; const listPath = isArticle ? '/admin/articles/' : '/admin/pages/'; %>
+<form class="editor" id="editor" autocomplete="off" novalidate>
+  <div class="editor-bar">
+    <div class="editor-bar__title">
+      <a href="<%= listPath %>" class="back">← <%= isArticle ? 'Articles' : 'Pages' %></a>
+      <span class="badge" id="badge"></span>
+      <span class="save-status" id="saveStatus" aria-live="polite"></span>
+    </div>
+    <div class="cms-actions">
+      <a class="btn" id="previewBtn" target="_blank" rel="noopener" hidden>Preview</a>
+      <button type="button" class="btn" id="saveBtn" title="Ctrl+S">Save draft</button>
+      <button type="button" class="btn btn--primary" id="publishBtn">Publish</button>
+      <details class="menu" id="moreMenu" hidden>
+        <summary class="btn">More</summary>
+        <div class="menu__list">
+          <a id="viewLink" target="_blank" rel="noopener" hidden>View on site</a>
+          <button type="button" data-action="unpublish" hidden>Unpublish</button>
+          <button type="button" data-action="discard" hidden>Discard unpublished changes</button>
+          <% if (!isTool) { %><button type="button" data-action="delete" class="danger">Delete</button><% } %>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <% if (isTool) { %>
+    <p class="cms-hint">This is the text under the <strong><%= tool.name %></strong>. The title, intro and calculator are part of the site code. A paragraph that is only bold text right before a heading shows as a small section label.</p>
+  <% } %>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="content" aria-selected="true">Content</button>
+    <button type="button" role="tab" data-tab="details">Details</button>
+    <button type="button" role="tab" data-tab="seo">SEO</button>
+    <button type="button" role="tab" data-tab="schema">Schema</button>
+    <button type="button" role="tab" data-tab="faqs">FAQs</button>
+    <% if (isArticle) { %><button type="button" role="tab" data-tab="related">Related stories</button><% } %>
+    <button type="button" role="tab" data-tab="history">History</button>
+  </div>
+
+  <!-- Content -->
+  <section class="tab-panel" data-panel="content">
+    <label class="field field--title">
+      <span class="sr-only">Title</span>
+      <input type="text" name="title" placeholder="Title" required />
+    </label>
+    <div class="rte">
+      <div class="rte-toolbar" id="toolbar" role="toolbar" aria-label="Formatting">
+        <select data-block aria-label="Text style">
+          <option value="p">Paragraph</option>
+          <option value="h2">Heading 2</option>
+          <option value="h3">Heading 3</option>
+          <option value="h4">Heading 4</option>
+        </select>
+        <span class="rte-group">
+          <button type="button" data-cmd="formatBlock" data-value="h2" title="Heading 2">H2</button>
+          <button type="button" data-cmd="formatBlock" data-value="h3" title="Heading 3">H3</button>
+          <button type="button" data-cmd="formatBlock" data-value="h4" title="Heading 4">H4</button>
+        </span>
+        <span class="rte-group">
+          <button type="button" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button>
+          <button type="button" data-cmd="strikeThrough" title="Strike"><s>S</s></button>
+          <button type="button" data-cmd="link" title="Link">Link</button>
+        </span>
+        <span class="rte-group">
+          <button type="button" data-cmd="insertUnorderedList" title="Bulleted list">• List</button>
+          <button type="button" data-cmd="insertOrderedList" title="Numbered list">1. List</button>
+          <button type="button" data-cmd="formatBlock" data-value="blockquote" title="Quote">Quote</button>
+        </span>
+        <span class="rte-group">
+          <button type="button" data-cmd="table" title="Table">Table</button>
+          <button type="button" data-cmd="image" title="Image">Image</button>
+          <button type="button" data-cmd="embed" title="YouTube, Vimeo or Google Maps">Embed</button>
+          <button type="button" data-cmd="insertHorizontalRule" title="Divider line">Divider</button>
+        </span>
+        <span class="rte-group">
+          <button type="button" data-cmd="undo" title="Undo (Ctrl+Z)">Undo</button>
+          <button type="button" data-cmd="redo" title="Redo (Ctrl+Y)">Redo</button>
+        </span>
+        <button type="button" class="rte-html" id="htmlToggle" aria-pressed="false" title="Edit the HTML source">HTML</button>
+      </div>
+      <div class="rte-visual post-body" id="visual" contenteditable="true" aria-label="Content"></div>
+      <textarea class="rte-source" id="source" spellcheck="false" aria-label="HTML source" hidden></textarea>
+      <p class="cms-hint small" id="htmlNotice" hidden>This content has formatting the visual editor can't show, so it opened in HTML view to keep it intact.</p>
+    </div>
+  </section>
+
+  <!-- Details -->
+  <section class="tab-panel" data-panel="details" hidden>
+    <div class="form-grid">
+      <label class="field">URL
+        <span class="slug-input"><span><%= isArticle ? '/blogs/' : (isTool ? '/tool/' : '/') %></span><input type="text" name="slug" <%= isTool ? 'readonly' : '' %> /><span>/</span></span>
+        <small><%= isTool ? 'Tool page addresses are fixed.' : 'Leave empty to make it from the title. If you change the URL of a published entry, the old address redirects to the new one when you publish.' %></small>
+      </label>
+      <% if (isArticle) { %>
+        <label class="field">Publish date
+          <input type="datetime-local" name="publish_at" />
+          <small>In <%= timeZone %>. Pick a future time and publish to schedule the article. Empty means now.</small>
+        </label>
+        <label class="field">Category
+          <select name="category_id"><option value="">None</option></select>
+          <small><a href="/admin/categories/" target="_blank">Manage categories</a></small>
+        </label>
+        <label class="field">Author
+          <select name="author_id"><option value="">None</option></select>
+          <small><a href="/admin/authors/" target="_blank">Manage authors</a></small>
+        </label>
+        <label class="field field--wide">Tags
+          <input type="text" name="tags" placeholder="loans, budgeting, mortgages" />
+          <small>Separate tags with commas.</small>
+        </label>
+      <% } %>
+      <% if (!isTool) { %>
+        <div class="field field--wide">Featured image
+          <div class="image-field">
+            <img id="imagePreview" alt="" hidden />
+            <div class="stack">
+              <div class="cms-actions">
+                <button type="button" class="btn btn--small" id="imageChoose">Choose image</button>
+                <button type="button" class="btn btn--small" id="imageRemove" hidden>Remove</button>
+              </div>
+              <label class="field">Alt text <input type="text" name="image_alt" placeholder="Describe the image" /></label>
+            </div>
+          </div>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <!-- SEO -->
+  <section class="tab-panel" data-panel="seo" hidden>
+    <div class="form-grid">
+      <label class="field field--wide">SEO title
+        <input type="text" name="seo_title" maxlength="200" />
+        <small><span data-count="seo_title"></span> characters. Leave empty to use the title. About 60 fits in Google.</small>
+      </label>
+      <label class="field field--wide">Meta description
+        <textarea name="description" rows="3" maxlength="400"></textarea>
+        <small><span data-count="description"></span> characters. <%= isArticle ? 'Also shown under the headline. ' : '' %>About 155 fits in Google.</small>
+      </label>
+      <label class="field field--wide">Canonical URL
+        <input type="url" name="canonical_url" placeholder="Leave empty to use this page's own address" />
+      </label>
+      <label class="check"><input type="checkbox" name="noindex" /> Ask search engines not to index this page (noindex)</label>
+    </div>
+    <div class="serp" aria-label="Google preview">
+      <p class="serp__label">Google preview</p>
+      <p class="serp__url" id="serpUrl"></p>
+      <p class="serp__title" id="serpTitle"></p>
+      <p class="serp__desc" id="serpDesc"></p>
+    </div>
+  </section>
+
+  <!-- Schema -->
+  <section class="tab-panel" data-panel="schema" hidden>
+    <label class="field">JSON-LD
+      <textarea name="schema_json" rows="16" class="mono" spellcheck="false" placeholder='{ "@context": "https://schema.org", "@type": "HowTo", ... }'></textarea>
+    </label>
+    <p class="check-line" id="schemaStatus"></p>
+    <p class="cms-hint small">Paste JSON, or a whole <code>&lt;script type="application/ld+json"&gt;</code> tag. It's added to the page's own <%= isArticle ? 'Article and ' : '' %>Breadcrumb schema. If you add your own FAQPage, it replaces the one made from the FAQs tab.</p>
+  </section>
+
+  <!-- FAQs -->
+  <section class="tab-panel" data-panel="faqs" hidden>
+    <div class="split">
+      <label class="field">FAQs
+        <textarea name="faqs" rows="18" placeholder="How do I use this?&#10;Enter your values and press Calculate.&#10;&#10;Is it free?&#10;Yes, every tool is free."></textarea>
+        <small>Each question on its own line with the answer underneath. Leave a blank line between pairs.</small>
+      </label>
+      <div>
+        <p class="field-label">Preview</p>
+        <div id="faqWarnings"></div>
+        <div id="faqPreview" class="faq-preview"></div>
+      </div>
+    </div>
+  </section>
+
+  <% if (isArticle) { %>
+  <!-- Related -->
+  <section class="tab-panel" data-panel="related" hidden>
+    <fieldset class="radio-row">
+      <legend class="field-label">Related stories under the article</legend>
+      <label class="check"><input type="radio" name="related_mode" value="auto" /> Automatic (newest stories from the same category)</label>
+      <label class="check"><input type="radio" name="related_mode" value="manual" /> Choose up to three</label>
+    </fieldset>
+    <div id="relatedManual" hidden>
+      <ol class="picked" id="relatedList"></ol>
+      <div class="picker" data-picker="related"></div>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- History -->
+  <section class="tab-panel" data-panel="history" hidden>
+    <p class="cms-hint small">Every save is kept. Load an older version into the editor, then save or publish to keep it.</p>
+    <ul class="history" id="history"><li class="muted">Save once to start the history.</li></ul>
+  </section>
+</form>
+
+<script type="application/json" id="initial"><%- jsonForScript(initial) %></script>
+<%- include('_bottom', { scripts: ['editor'] }) %>

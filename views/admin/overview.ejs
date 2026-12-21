@@ -1,0 +1,66 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <div>
+    <h1 class="cms-title">Overview</h1>
+    <p class="cms-sub">Drafts, scheduled stories and recent changes. Times are in <%= timeZone %>.</p>
+  </div>
+  <div class="cms-actions">
+    <a class="btn" href="/admin/pages/new/">New page</a>
+    <a class="btn btn--primary" href="/admin/articles/new/">New article</a>
+  </div>
+</div>
+
+<div class="stat-row">
+  <a class="stat" href="/admin/articles/"><span>Articles</span><strong><%= counts.article || 0 %></strong></a>
+  <a class="stat" href="/admin/pages/"><span>Pages</span><strong><%= (counts.page || 0) + (counts.tool || 0) %></strong></a>
+  <a class="stat" href="/admin/media/"><span>Images</span><strong><%= counts.media || 0 %></strong></a>
+  <div class="stat"><span>Drafts</span><strong><%= drafts.length %></strong></div>
+  <div class="stat"><span>Scheduled</span><strong><%= scheduled.length %></strong></div>
+</div>
+
+<div class="cms-grid cms-grid--overview">
+  <section class="card">
+    <h2>Drafts</h2>
+    <% if (!drafts.length) { %><p class="empty">No drafts or unpublished changes.</p><% } %>
+    <ul class="mini-list">
+      <% drafts.forEach(function (row) { const st = stateOf(row); %>
+        <li>
+          <a href="<%= st.editPath %>"><%= row.title %></a>
+          <span class="badge badge--<%= st.hasDraft ? 'changes' : 'draft' %>"><%= st.badge %></span>
+          <small><%= kindLabel(row.kind) %> · saved <%= formatDateTime(row.updated_at) %></small>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Scheduled</h2>
+    <% if (!scheduled.length) { %><p class="empty">Nothing scheduled. Set a future publish date in an article's Details tab, then publish.</p><% } %>
+    <ul class="mini-list">
+      <% scheduled.forEach(function (row) { const st = stateOf(row); %>
+        <li>
+          <a href="<%= st.editPath %>"><%= row.title %></a>
+          <span class="badge badge--scheduled">Scheduled</span>
+          <small>Goes live <%= formatDateTime(row.published_at) %></small>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+
+  <section class="card card--wide">
+    <h2>Recent activity</h2>
+    <% if (!activity.length) { %><p class="empty">Nothing yet.</p><% } %>
+    <ul class="timeline">
+      <% activity.forEach(function (a) { %>
+        <li>
+          <% if (a.link) { %><a href="<%= a.link %>"><%= a.summary %></a><% } else { %><span><%= a.summary %></span><% } %>
+          <small><%= formatDateTime(a.created_at) %></small>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+</div>
+<% if (!rebuildConfigured) { %>
+  <p class="cms-footnote">Pages, the homepage and the header &amp; footer reach the live site at its next deploy.</p>
+<% } %>
+<%- include('_bottom') %>

@@ -1,0 +1,16 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title">Categories</h1>
+  <div class="cms-actions"><a class="btn btn--primary" href="/admin/categories/new/">New category</a></div>
+</div>
+<% if (!rows.length) { %><p class="muted">No categories yet.</p><% } else { %>
+<table class="cms-table">
+  <thead><tr><th>Name</th><th>URL</th><th>Articles</th></tr></thead>
+  <tbody>
+    <% rows.forEach(function (c) { %>
+      <tr><td><a class="row-title" href="/admin/categories/<%= c.id %>/"><%= c.name %></a></td><td><small>/blogs/category/<%= c.slug %>/</small></td><td><%= c.articles %></td></tr>
+    <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('_bottom') %>

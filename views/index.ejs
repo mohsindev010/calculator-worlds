@@ -85,4 +85,33 @@
   </div>
 </section>
 
+<% if (homeStories.spotlight || homeStories.picks.length) { %>
+<!-- FROM THE BLOG: Spotlight and Editor's Picks, chosen in the CMS under Homepage -->
+<section class="container">
+  <div class="panel home-stories">
+    <div class="popular__head">
+      <h2 class="section-title">From the Blog</h2>
+      <a class="view-all" href="<%= base %>/blogs/">All stories <%- include('partials/icon', { name: 'arrow' }) %></a>
+    </div>
+    <% if (homeStories.spotlight) { const s = homeStories.spotlight; %>
+      <a class="spotlight" href="<%= base %><%= s.path %>">
+        <% if (s.image) { %><img class="spotlight__image" src="<%= (s.image.url.startsWith('/') ? base : '') + s.image.url %>" alt="" loading="lazy" /><% } %>
+        <span class="spotlight__body">
+          <span class="spotlight__label">Spotlight</span>
+          <span class="spotlight__title"><%= s.title %></span>
+          <% if (s.description) { %><span class="spotlight__text"><%= s.description %></span><% } %>
+          <span class="blog-card__date"><%= s.date %></span>
+        </span>
+      </a>
+    <% } %>
+    <% if (homeStories.picks.length) { %>
+      <h3 class="home-stories__label">Editor's Picks</h3>
+      <div class="blog-grid">
+        <% homeStories.picks.forEach(function (post) { %><%- include('partials/post-card', { post: post }) %><% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<% } %>
+
 <%- include('partials/footer', { withCalculator: true }) %>

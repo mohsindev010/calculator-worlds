@@ -1,11 +1,17 @@
 {
   "functions": {
-    "api/blog.js": { "includeFiles": "views/**" }
+    "api/blog.js": { "includeFiles": "views/**" },
+    "api/admin.js": { "includeFiles": "{views,public/admin}/**" }
   },
   "rewrites": [
-    { "source": "/blogs", "destination": "/api/blog" },
-    { "source": "/blogs/", "destination": "/api/blog" },
-    { "source": "/blogs/:slug", "destination": "/api/blog?slug=:slug" },
-    { "source": "/blogs/:slug/", "destination": "/api/blog?slug=:slug" }
+    { "source": "/blogs", "destination": "/api/blog?path=/blogs/" },
+    { "source": "/blogs/", "destination": "/api/blog?path=/blogs/" },
+    { "source": "/blogs/:a", "destination": "/api/blog?path=/blogs/:a/" },
+    { "source": "/blogs/:a/", "destination": "/api/blog?path=/blogs/:a/" },
+    { "source": "/blogs/:a/:b", "destination": "/api/blog?path=/blogs/:a/:b/" },
+    { "source": "/blogs/:a/:b/", "destination": "/api/blog?path=/blogs/:a/:b/" },
+    { "source": "/media/:file", "destination": "/api/blog?media=:file" },
+    { "source": "/admin", "destination": "/api/admin" },
+    { "source": "/admin/:path*", "destination": "/api/admin" }
   ]
 }

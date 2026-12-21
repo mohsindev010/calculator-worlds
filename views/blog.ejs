@@ -2,28 +2,25 @@
 
 <section class="container page-section">
   <div class="panel">
-    <h1 class="page-title">Blogs</h1>
+    <% if (heading !== 'Blogs') { %><p class="crumbs"><a href="<%= base %>/">Home</a> / <a href="<%= base %>/blogs/">Blogs</a></p><% } %>
+    <% if (locals.author && author.photo) { %>
+      <img class="author-photo" src="<%= (author.photo.startsWith('/') ? base : '') + author.photo %>" alt="" width="96" height="96" />
+    <% } %>
+    <h1 class="page-title"><%= heading %></h1>
+    <% if (locals.author && author.role) { %><p class="author-box__role"><%= author.role %></p><% } %>
+    <% if (locals.intro) { %><p class="muted"><%= intro %></p><% } %>
     <% if (posts.length) { %>
       <div class="blog-grid">
-        <% posts.forEach(function (post) { %>
-          <a class="blog-card" href="<%= base %>/blogs/<%= post.slug %>/">
-            <% if (post.image) { %>
-              <img class="blog-card__image" src="<%= base + post.image.cardUrl %>" alt="" loading="lazy" />
-            <% } %>
-            <span class="blog-card__body">
-              <span class="blog-card__date"><%= post.date %></span>
-              <span class="blog-card__title"><%= post.title %></span>
-              <span class="blog-card__text"><%= post.description %></span>
-            </span>
-          </a>
-        <% }) %>
+        <% posts.forEach(function (post) { %><%- include('partials/post-card', { post: post }) %><% }) %>
       </div>
-    <% } else { %>
+    <% } else if (heading === 'Blogs') { %>
       <p class="muted">Check back for guides to everyday calculations, unit conversions, and generators.</p>
       <section class="content-section">
         <h2 class="tool-heading">Use a tool now</h2>
         <p>Browse <a href="<%= base %>/tools/">All Tools</a> to find a calculator, converter, or generator. For help getting started, see <a href="<%= base %>/how-to-use/">How to Use Calculators</a>.</p>
       </section>
+    <% } else { %>
+      <p class="muted">No stories here yet.</p>
     <% } %>
   </div>
 </section>

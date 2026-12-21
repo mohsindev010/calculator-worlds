@@ -1,0 +1,53 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title">Header &amp; footer <span class="badge" id="navBadge"></span></h1>
+  <div class="cms-actions">
+    <button type="button" class="btn" id="navDiscard" hidden>Discard changes</button>
+    <button type="button" class="btn" id="navDraft">Save draft</button>
+    <button type="button" class="btn btn--primary" id="navPublish">Publish navigation</button>
+  </div>
+</div>
+<p class="cms-hint small">Save draft keeps your edits private. Publish navigation applies them site-wide<%= initial.rebuildConfigured ? ' (the live site rebuilds in a few minutes)' : ' (on the live site at its next deploy)' %>. Use addresses like <code>/about/</code> for pages on this site.</p>
+
+<div class="nav-editor" id="navEditor">
+  <section class="card">
+    <h2>Main menu</h2>
+    <p class="muted small">Add links under an item to give it a dropdown.</p>
+    <div data-list="menu" data-children="true"></div>
+  </section>
+  <section class="card">
+    <h2>Top bar</h2>
+    <p class="muted small">Small links above the header. Leave empty to hide the bar.</p>
+    <div data-list="topbar"></div>
+  </section>
+  <section class="card">
+    <h2>Footer columns</h2>
+    <div id="footerColumns"></div>
+    <button type="button" class="btn btn--small" id="addColumn">Add column</button>
+  </section>
+  <section class="card">
+    <h2>Footer bottom links</h2>
+    <div data-list="bottomLinks"></div>
+  </section>
+  <section class="card">
+    <h2>Contact &amp; tagline</h2>
+    <div class="form-grid">
+      <label class="field field--wide">Tagline <textarea data-field="tagline" rows="3"></textarea></label>
+      <label class="field">Contact email <input type="email" data-field="email" /></label>
+      <label class="field">Address <textarea data-field="address" rows="2"></textarea></label>
+    </div>
+  </section>
+  <section class="card">
+    <h2>Social links</h2>
+    <p class="muted small">Leave a network empty to hide its icon.</p>
+    <div class="form-grid">
+      <% initial.networks.forEach(function (n) { %>
+        <label class="field"><%= ({ facebook: 'Facebook', twitter: 'X (Twitter)', instagram: 'Instagram', linkedin: 'LinkedIn' })[n] %>
+          <input type="url" data-social="<%= n %>" placeholder="https://" />
+        </label>
+      <% }) %>
+    </div>
+  </section>
+</div>
+<script type="application/json" id="initial"><%- jsonForScript(initial) %></script>
+<%- include('_bottom', { scripts: ['navigation'] }) %>

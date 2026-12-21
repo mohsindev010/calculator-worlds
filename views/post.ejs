@@ -3,14 +3,51 @@
 <section class="container page-section">
   <article class="panel">
     <div class="post-article">
+      <p class="crumbs">
+        <a href="<%= base %>/">Home</a> / <a href="<%= base %>/blogs/">Blogs</a>
+        <% if (post.category) { %> / <a href="<%= base %><%= post.category.path %>"><%= post.category.name %></a><% } %>
+      </p>
       <h1 class="page-title"><%= post.title %></h1>
-      <p class="crumbs"><%= post.date %></p>
+      <% if (post.description) { %><p class="post-dek"><%= post.description %></p><% } %>
+      <p class="post-meta">
+        <% if (post.author) { %>By <a href="<%= base %><%= post.author.path %>"><%= post.author.name %></a> · <% } %>
+        <%= post.date %>
+      </p>
       <% if (post.image) { %>
-        <img class="post-image" src="<%= base + post.image.url %>" alt="<%= post.image.alt %>" width="<%= post.image.width %>" height="<%= post.image.height %>" />
+        <img class="post-image" src="<%= (post.image.url.startsWith('/') ? base : '') + post.image.url %>" alt="<%= post.image.alt %>"<% if (post.image.width && post.image.height) { %> width="<%= post.image.width %>" height="<%= post.image.height %>"<% } %> />
       <% } %>
-      <div class="post-body"><%- renderBlocks(post.content, base) %></div>
-      <p class="page-back"><a class="btn btn--primary" href="<%= base %>/blogs/">Back to all posts</a></p>
+      <div class="post-body"><%- post.html %></div>
+
+      <%- include('partials/faqs', { faqs: post.faqs }) %>
+
+      <% if (post.tags.length) { %>
+        <ul class="post-tags">
+          <% post.tags.forEach(function (tag) { %><li><a class="chip" href="<%= base %><%= tag.path %>"><%= tag.name %></a></li><% }) %>
+        </ul>
+      <% } %>
+
+      <% if (post.author) { %>
+        <aside class="author-box">
+          <% if (post.author.photo) { %><img src="<%= (post.author.photo.startsWith('/') ? base : '') + post.author.photo %>" alt="" width="64" height="64" loading="lazy" /><% } %>
+          <div>
+            <p class="author-box__name"><a href="<%= base %><%= post.author.path %>"><%= post.author.name %></a></p>
+            <% if (post.author.role) { %><p class="author-box__role"><%= post.author.role %></p><% } %>
+            <% if (post.author.bio) { %><p class="author-box__bio"><%= post.author.bio %></p><% } %>
+          </div>
+        </aside>
+      <% } %>
     </div>
+
+    <% if (post.related.length) { %>
+      <section class="related">
+        <h2 class="tool-heading">Related stories</h2>
+        <div class="blog-grid">
+          <% post.related.forEach(function (item) { %><%- include('partials/post-card', { post: item }) %><% }) %>
+        </div>
+      </section>
+    <% } %>
+
+    <p class="page-back"><a class="btn btn--primary" href="<%= base %>/blogs/">Back to all posts</a></p>
   </article>
 </section>
 

@@ -1,0 +1,11 @@
+<% if (faqs && faqs.length) { %>
+  <section class="faq-block">
+    <h2>Frequently asked questions</h2>
+    <% faqs.forEach(function (faq) { %>
+      <details class="faq-item">
+        <summary><%= faq.question %></summary>
+        <div class="faq-item__answer"><%- faq.answerHtml %></div>
+      </details>
+    <% }) %>
+  </section>
+<% } %>
