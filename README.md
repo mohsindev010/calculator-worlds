@@ -1,6 +1,6 @@
 # Calculator Worlds
 
-Free online calculators, converters and generators. Express + EJS for local development, built to plain static files for hosting. The live site is on Vercel: https://calculator-worlds.vercel.app
+Free online calculators, converters and generators. Express + EJS, with a CMS at `/admin/`. The live site runs on Vercel (`server.js` is the Express entrypoint): https://calculator-worlds.vercel.app
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm run dev        # http://localhost:3000, CMS at /admin/
 
 If port 3000 is busy, start it on another port: `PORT=3001 npm run dev` (PowerShell: `$env:PORT=3001; npm run dev`).
 
-## Build the static site
+## Build a static copy (optional)
 
 ```bash
 npm run build                      # output in ./dist
@@ -33,10 +33,9 @@ Vercel is connected to this repository. Pushing to `main` updates the live site.
 - `views/admin/`, `public/admin/` - CMS screens, styles and scripts
 - `scripts/migrate.js` - `npm run db:migrate`
 - `api/blog.js` - Vercel function for `/blogs/` and `/media/`
-- `api/admin.js` - Vercel function for the CMS at `/admin/`
-- `lib/app.js` - the site and CMS as one Express app (used by `server.js` and `api/admin.js`)
+- `lib/app.js` - the site and CMS as one Express app, mounted by `server.js`
 - `server.js` - local dev server
-- `build.js` - static site generator
+- `build.js` - optional static copy of the site (not used by Vercel to serve pages)
 
 # Calculator Worlds CMS
 
@@ -51,17 +50,13 @@ The content manager lives at `/admin/`, both on the live site and when you run t
 
 If a setting is missing, the sign-in page says which one, and the CMS stays locked. After 5 wrong passwords, sign-in pauses for 15 minutes.
 
-Optional settings: `SITE_TIME_ZONE` (default `Asia/Karachi`), `SITE_URL` (default `https://calculator-worlds.vercel.app`, used for canonical URLs and schema), and `VERCEL_DEPLOY_HOOK_URL` (see below).
+Optional settings: `SITE_TIME_ZONE` (default `Asia/Karachi`) and `SITE_URL` (default `https://calculator-worlds.vercel.app`, used for canonical URLs and schema).
 
 ## Running the CMS on Vercel
 
-In the Vercel project (Settings → Environment Variables), add `DATABASE_URL`, `CMS_ADMIN_PASSWORD` and `CMS_SESSION_SECRET` for Production (and Preview if you use preview deployments), marked Sensitive, then redeploy. `api/admin.js` serves `/admin/`. Without the password and secret, the live sign-in page stays locked. Add `VERCEL_DEPLOY_HOOK_URL` too, so publishing pages, the homepage or the header & footer rebuilds the site.
+Vercel runs `server.js` as an Express app, so it serves every page and the CMS live from the database. Published changes show on the live site within a minute (public pages are cached for up to 60 seconds). `api/blog.js` serves `/blogs/` and `/media/`.
 
-## What reaches the live site, and when
-
-- **Articles, categories, authors, tags, redirects and images** are read live from the database by the Vercel function. They update within about a minute of publishing. Scheduled articles appear on their own at their publish time.
-- **Pages, tool page texts, the homepage stories and the header & footer** are built into the static site, so they reach the live site at the next deploy. To make that automatic, create a Deploy Hook in Vercel (Project → Settings → Git → Deploy Hooks) and put its URL in `VERCEL_DEPLOY_HOOK_URL` in `.env.local`. Publishing those items then starts a rebuild. Vercel needs `DATABASE_URL` in its environment variables at build time. If the database can't be read during a Vercel build, the build stops and the live site keeps its last version.
-- The first time, push this code to `main` so the live site can read the new CMS content.
+In the Vercel project (Settings → Environment Variables), set `DATABASE_URL`, `CMS_ADMIN_PASSWORD` and `CMS_SESSION_SECRET` for Production (and Preview if you use preview deployments), marked Sensitive. Without the password and secret, the live sign-in page stays locked.
 
 ## Editing
 

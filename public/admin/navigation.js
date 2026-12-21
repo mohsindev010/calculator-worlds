@@ -126,7 +126,7 @@
   document.getElementById('navDraft').addEventListener('click', () => send('/admin/api/navigation/draft', 'Draft saved. The site is unchanged until you publish.'));
   document.getElementById('navPublish').addEventListener('click', () => send(
     '/admin/api/navigation/publish',
-    initial.rebuildConfigured ? 'Published. The live site is rebuilding.' : 'Published. Live locally now; on the live site at its next deploy.',
+    'Published. The whole site updates within a minute.',
   ));
   document.getElementById('navDiscard').addEventListener('click', () => {
     if (!window.confirm('Throw away the draft and go back to the published header & footer?')) return;

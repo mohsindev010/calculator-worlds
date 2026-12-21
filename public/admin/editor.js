@@ -577,11 +577,7 @@
       if (action === 'publish') message = result.state.scheduled ? 'Scheduled' : 'Published';
       else if (result.state.published) message = 'Draft saved. The public page is unchanged until you publish.';
       applyResult(result, message);
-      if (action === 'publish' && kind !== 'article' && !initial.rebuildConfigured) {
-        toast('Published. It shows locally now, and on the live site at its next deploy.');
-      } else {
-        toast(message === 'Draft saved' ? 'Draft saved.' : `${message}.`);
-      }
+      toast(message === 'Draft saved' ? 'Draft saved.' : `${message}.`);
     } catch (err) {
       saveStatus.textContent = 'Not saved';
       toast(err.message, 'error');

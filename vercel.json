@@ -1,17 +1,37 @@
 {
   "functions": {
-    "api/blog.js": { "includeFiles": "views/**" },
-    "api/admin.js": { "includeFiles": "{views,public/admin}/**" }
+    "api/blog.js": {
+      "includeFiles": "views/**"
+    }
   },
   "rewrites": [
-    { "source": "/blogs", "destination": "/api/blog?path=/blogs/" },
-    { "source": "/blogs/", "destination": "/api/blog?path=/blogs/" },
-    { "source": "/blogs/:a", "destination": "/api/blog?path=/blogs/:a/" },
-    { "source": "/blogs/:a/", "destination": "/api/blog?path=/blogs/:a/" },
-    { "source": "/blogs/:a/:b", "destination": "/api/blog?path=/blogs/:a/:b/" },
-    { "source": "/blogs/:a/:b/", "destination": "/api/blog?path=/blogs/:a/:b/" },
-    { "source": "/media/:file", "destination": "/api/blog?media=:file" },
-    { "source": "/admin", "destination": "/api/admin" },
-    { "source": "/admin/:path*", "destination": "/api/admin" }
+    {
+      "source": "/blogs",
+      "destination": "/api/blog?path=/blogs/"
+    },
+    {
+      "source": "/blogs/",
+      "destination": "/api/blog?path=/blogs/"
+    },
+    {
+      "source": "/blogs/:a",
+      "destination": "/api/blog?path=/blogs/:a/"
+    },
+    {
+      "source": "/blogs/:a/",
+      "destination": "/api/blog?path=/blogs/:a/"
+    },
+    {
+      "source": "/blogs/:a/:b",
+      "destination": "/api/blog?path=/blogs/:a/:b/"
+    },
+    {
+      "source": "/blogs/:a/:b/",
+      "destination": "/api/blog?path=/blogs/:a/:b/"
+    },
+    {
+      "source": "/media/:file",
+      "destination": "/api/blog?media=:file"
+    }
   ]
 }
