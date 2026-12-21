@@ -1,0 +1,35 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title"><%= item.id ? item.name : 'New author' %></h1>
+  <div class="cms-actions">
+    <a class="btn" href="/admin/authors/">All authors</a>
+    <% if (item.id) { %><a class="btn" href="/blogs/author/<%= item.slug %>/" target="_blank" rel="noopener">View</a><% } %>
+  </div>
+</div>
+<% if (error) { %><p class="cms-error"><%= error %></p><% } %>
+<form method="post" class="card form-grid">
+  <label class="field">Name <input type="text" name="name" value="<%= item.name || '' %>" required /></label>
+  <label class="field">Role <input type="text" name="role" value="<%= item.role || '' %>" placeholder="Finance writer" /></label>
+  <label class="field">URL
+    <span class="slug-input"><span>/blogs/author/</span><input type="text" name="slug" value="<%= item.slug || '' %>" /><span>/</span></span>
+    <small>Leave empty to make it from the name.</small>
+  </label>
+  <div class="field">Photo
+    <div class="image-field">
+      <img id="photoPreview" class="avatar avatar--lg" src="<%= item.photo_url || '' %>" alt="" <%= item.photo_url ? '' : 'hidden' %> />
+      <input type="hidden" name="photo_url" id="photoUrl" value="<%= item.photo_url || '' %>" />
+      <div class="cms-actions">
+        <button type="button" class="btn btn--small" id="photoChoose">Choose photo</button>
+        <button type="button" class="btn btn--small" id="photoRemove" <%= item.photo_url ? '' : 'hidden' %>>Remove</button>
+      </div>
+    </div>
+  </div>
+  <label class="field field--wide">Bio <textarea name="bio" rows="4"><%= item.bio || '' %></textarea></label>
+  <div class="field--wide cms-actions"><button class="btn btn--primary" type="submit">Save</button></div>
+</form>
+<% if (item.id) { %>
+  <form method="post" action="/admin/authors/<%= item.id %>/delete" data-confirm="Delete this author? Their articles stay, without an author." class="danger-zone">
+    <button class="btn danger" type="submit">Delete author</button>
+  </form>
+<% } %>
+<%- include('_bottom', { scripts: ['author'] }) %>

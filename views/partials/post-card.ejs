@@ -1,0 +1,10 @@
+<a class="blog-card" href="<%= base %><%= post.path %>">
+  <% if (post.image) { %>
+    <img class="blog-card__image" src="<%= (post.image.cardUrl.startsWith('/') ? base : '') + post.image.cardUrl %>" alt="" loading="lazy" />
+  <% } %>
+  <span class="blog-card__body">
+    <span class="blog-card__date"><%= post.date %></span>
+    <span class="blog-card__title"><%= post.title %></span>
+    <% if (post.description) { %><span class="blog-card__text"><%= post.description %></span><% } %>
+  </span>
+</a>

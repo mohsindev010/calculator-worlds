@@ -1,0 +1,26 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title"><%= item.id ? item.name : 'New category' %></h1>
+  <div class="cms-actions">
+    <a class="btn" href="/admin/categories/">All categories</a>
+    <% if (item.id) { %><a class="btn" href="/blogs/category/<%= item.slug %>/" target="_blank" rel="noopener">View</a><% } %>
+  </div>
+</div>
+<% if (error) { %><p class="cms-error"><%= error %></p><% } %>
+<form method="post" class="card form-grid">
+  <label class="field">Name <input type="text" name="name" value="<%= item.name || '' %>" required /></label>
+  <label class="field">URL
+    <span class="slug-input"><span>/blogs/category/</span><input type="text" name="slug" value="<%= item.slug || '' %>" /><span>/</span></span>
+    <small>Leave empty to make it from the name.</small>
+  </label>
+  <label class="field field--wide">Description <textarea name="description" rows="3"><%= item.description || '' %></textarea><small>Shown at the top of the category page.</small></label>
+  <label class="field field--wide">SEO title <input type="text" name="seo_title" value="<%= item.seo_title || '' %>" /><small>Leave empty to use “Name | Calculator Worlds”.</small></label>
+  <label class="field field--wide">SEO description <textarea name="seo_description" rows="2"><%= item.seo_description || '' %></textarea></label>
+  <div class="field--wide cms-actions"><button class="btn btn--primary" type="submit">Save</button></div>
+</form>
+<% if (item.id) { %>
+  <form method="post" action="/admin/categories/<%= item.id %>/delete" data-confirm="Delete this category? Its articles stay, without a category." class="danger-zone">
+    <button class="btn danger" type="submit">Delete category</button>
+  </form>
+<% } %>
+<%- include('_bottom') %>

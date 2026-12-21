@@ -1,17 +1,32 @@
-<%- include('../partials/header') %>
-
-<section class="container page-section">
-  <div class="panel admin-narrow">
-    <h1 class="page-title">Admin login</h1>
-    <% if (error) { %><p class="admin-error" role="alert"><%= error %></p><% } %>
-    <form method="post" action="/admin/login" class="admin-form">
-      <label class="admin-field">
-        <span>Password</span>
-        <input type="password" name="password" autocomplete="current-password" required autofocus />
-      </label>
-      <button class="btn btn--primary" type="submit">Log in</button>
-    </form>
-  </div>
-</section>
-
-<%- include('../partials/footer') %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title><%= title %></title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body class="cms cms-login">
+  <main class="login-card">
+    <div class="cms-brand cms-brand--login"><span class="cms-brand__mark" aria-hidden="true">CW</span><span class="cms-brand__text">Calculator Worlds<small>Content manager</small></span></div>
+    <h1>Sign in</h1>
+    <% if (problems.length) { %>
+      <div class="cms-error">
+        <p><strong>The CMS is locked until its settings are added.</strong></p>
+        <ul><% problems.forEach(function (p) { %><li><%= p %></li><% }) %></ul>
+        <p>Add them to <code>.env.local</code> and restart the server. See the README.</p>
+      </div>
+    <% } else { %>
+      <% if (error) { %><p class="cms-error"><%= error %></p><% } %>
+      <form method="post" action="/admin/login" class="stack">
+        <label class="field">Password
+          <input type="password" name="password" autocomplete="current-password" required autofocus />
+        </label>
+        <button class="btn btn--primary" type="submit">Sign in</button>
+      </form>
+    <% } %>
+  </main>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title">Authors</h1>
+  <div class="cms-actions"><a class="btn btn--primary" href="/admin/authors/new/">New author</a></div>
+</div>
+<% if (!rows.length) { %><p class="muted">No authors yet.</p><% } else { %>
+<table class="cms-table">
+  <thead><tr><th>Name</th><th>Role</th><th>Articles</th></tr></thead>
+  <tbody>
+    <% rows.forEach(function (a) { %>
+      <tr>
+        <td class="with-avatar"><% if (a.photo_url) { %><img class="avatar" src="<%= a.photo_url %>" alt="" /><% } %><a class="row-title" href="/admin/authors/<%= a.id %>/"><%= a.name %></a></td>
+        <td><%= a.role %></td><td><%= a.articles %></td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<% } %>
+<%- include('_bottom') %>

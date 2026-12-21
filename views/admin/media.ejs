@@ -1,0 +1,32 @@
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title">Media</h1>
+  <div class="cms-actions">
+    <label class="btn btn--primary">Upload images
+      <input type="file" id="mediaUpload" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple hidden />
+    </label>
+  </div>
+</div>
+<p class="cms-hint small">JPG, PNG, WebP, GIF or AVIF, up to <%= Math.round(maxBytes / 1024 / 1024) %> MB each. Edit a path and choose <strong>Save path</strong> to rename an image: earlier paths keep working until you delete it.</p>
+<p class="save-status" id="uploadStatus" aria-live="polite"></p>
+
+<% if (!items.length) { %><p class="muted" id="mediaEmpty">No images yet.</p><% } %>
+<div class="media-grid" id="mediaGrid">
+  <% items.forEach(function (m) { %>
+    <article class="media-card" data-id="<%= m.id %>">
+      <a href="<%= m.path %>" target="_blank" rel="noopener" class="media-card__thumb"><img src="<%= m.path %>" alt="<%= m.alt %>" loading="lazy" /></a>
+      <div class="media-card__body">
+        <label class="field">Path <input type="text" value="<%= m.path %>" data-path /></label>
+        <div class="cms-actions">
+          <button type="button" class="btn btn--small" data-save-path>Save path</button>
+          <button type="button" class="btn btn--small" data-copy="<%= m.path %>">Copy</button>
+          <button type="button" class="btn btn--small danger" data-delete>Delete</button>
+        </div>
+        <small class="muted"><%= m.width && m.height ? m.width + '×' + m.height + ' · ' : '' %><%= Math.max(1, Math.round(m.size / 1024)) %> KB · <%= formatDateTime(m.created_at) %></small>
+        <% if (m.oldPaths.length) { %><small class="muted">Also works at: <%= m.oldPaths.join(', ') %></small><% } %>
+        <details class="usage" data-usage><summary>Where it's used</summary><div class="usage__list">Loading…</div></details>
+      </div>
+    </article>
+  <% }) %>
+</div>
+<%- include('_bottom', { scripts: ['media'] }) %>

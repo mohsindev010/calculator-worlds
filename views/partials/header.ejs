@@ -3,15 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex, nofollow" />
+  <% if (locals.siteNoindex || locals.noindex) { %><meta name="robots" content="noindex, nofollow" /><% } %>
   <title><%= title %></title>
   <meta name="description" content="<%= locals.description || 'Free online calculators, converters and generators. Fast, accurate and easy to use.' %>" />
+  <% if (locals.canonical) { %><link rel="canonical" href="<%= canonical %>" /><% } %>
+  <%- locals.jsonLd || '' %>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="<%= base %>/css/style.css" />
 </head>
 <body>
+<% if (locals.preview) { %>
+<div class="preview-bar">Preview of the latest saved version (<%= preview.badge %>). <a href="<%= preview.editPath %>">Back to the editor</a></div>
+<% } %>
+<% if (nav.topbar && nav.topbar.length) { %>
+<div class="topbar">
+  <div class="container topbar__inner">
+    <ul>
+      <% nav.topbar.forEach(function (link) { %><li><a href="<%= (link.href.startsWith('/') ? base : '') + link.href %>"><%= link.label %></a></li><% }) %>
+    </ul>
+  </div>
+</div>
+<% } %>
 <header class="site-header">
   <div class="container header__inner">
     <%- include('logo') %>
@@ -22,17 +36,18 @@
 
     <nav class="main-nav" id="mainNav" aria-label="Main">
       <ul>
-        <% navLinks.forEach(function (link) { %>
+        <% nav.menu.forEach(function (link) { %>
           <% const active = currentPath === link.href; %>
-          <li class="<%= link.children ? 'has-dropdown' : '' %>">
-            <a href="<%= base %><%= link.href %>" class="<%= active ? 'is-active' : '' %>">
+          <% const hasChildren = link.children && link.children.length; %>
+          <li class="<%= hasChildren ? 'has-dropdown' : '' %>">
+            <a href="<%= (link.href.startsWith('/') ? base : '') + link.href %>" class="<%= active ? 'is-active' : '' %>">
               <%= link.label %>
-              <% if (link.children) { %><span class="chev"><%- include('icon', { name: 'chevron' }) %></span><% } %>
+              <% if (hasChildren) { %><span class="chev"><%- include('icon', { name: 'chevron' }) %></span><% } %>
             </a>
-            <% if (link.children) { %>
+            <% if (hasChildren) { %>
               <ul class="dropdown">
                 <% link.children.forEach(function (c) { %>
-                  <li><a href="<%= base %><%= c.href %>"><%= c.label %></a></li>
+                  <li><a href="<%= (c.href.startsWith('/') ? base : '') + c.href %>"><%= c.label %></a></li>
                 <% }) %>
               </ul>
             <% } %>

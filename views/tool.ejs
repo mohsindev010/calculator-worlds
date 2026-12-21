@@ -34,7 +34,12 @@
       <p class="muted">This tool page is ready to be built out. Add the <strong><%= tool.name %></strong> interface here.</p>
     <% } %>
 
-    <% if (toolInfo) { %>
+    <% if (locals.toolPage) { %>
+      <div class="tool-info">
+        <div class="post-body tool-body"><%- toolPage.html %></div>
+        <%- include('partials/faqs', { faqs: toolPage.faqs }) %>
+      </div>
+    <% } else if (toolInfo) { %>
       <div class="tool-info">
         <section class="content-section">
           <h2 class="tool-heading">How it works</h2>

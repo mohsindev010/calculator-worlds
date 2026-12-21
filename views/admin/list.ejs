@@ -1,36 +1,56 @@
-<%- include('../partials/header') %>
-
-<section class="container page-section">
-  <div class="panel">
-    <div class="admin-bar">
-      <h1 class="page-title">Posts</h1>
-      <div class="admin-actions">
-        <a class="btn btn--primary" href="/admin/new">New post</a>
-        <form method="post" action="/admin/logout"><button class="btn admin-btn" type="submit">Log out</button></form>
-      </div>
-    </div>
-
-    <% if (posts.length) { %>
-      <ul class="admin-list">
-        <% posts.forEach(function (post) { %>
-          <li class="admin-row">
-            <a class="admin-row__title" href="/admin/posts/<%= post.id %>"><%= post.title %></a>
-            <div class="admin-actions">
-              <span class="admin-status admin-status--<%= post.status %>"><%= post.status === 'published' ? 'Published' : 'Draft' %></span>
-              <% if (post.status === 'published') { %><a class="btn admin-btn admin-btn--small" href="/blogs/<%= post.slug %>/" target="_blank" rel="noopener">View</a><% } %>
-              <a class="btn admin-btn admin-btn--small" href="/admin/posts/<%= post.id %>">Edit</a>
-              <form method="post" action="/admin/posts/<%= post.id %>/delete" data-confirm="Delete &quot;<%= post.title %>&quot; permanently? This cannot be undone.">
-                <button class="btn admin-btn admin-btn--small admin-btn--danger" type="submit">Delete</button>
-              </form>
-            </div>
-          </li>
-        <% }) %>
-      </ul>
-    <% } else { %>
-      <p class="no-results">No posts yet. Click New post to write your first one.</p>
-    <% } %>
+<%- include('_top') %>
+<div class="cms-head">
+  <h1 class="cms-title"><%= heading %></h1>
+  <div class="cms-actions">
+    <form method="get" class="search-form">
+      <input type="search" name="q" value="<%= q %>" placeholder="Search title or URL" aria-label="Search <%= heading.toLowerCase() %>" />
+    </form>
+    <a class="btn btn--primary" href="/admin/<%= newKind === 'article' ? 'articles' : 'pages' %>/new/">New <%= newKind %></a>
   </div>
-</section>
+</div>
 
-<script src="/js/admin.js" defer></script>
-<%- include('../partials/footer') %>
+<% if (!rows.length) { %>
+  <p class="muted"><%= q ? 'Nothing matches your search.' : 'Nothing here yet.' %></p>
+<% } else { %>
+  <table class="cms-table">
+    <thead><tr><th>Title</th><th>Status</th><th>Date</th><th><span class="sr-only">Actions</span></th></tr></thead>
+    <tbody>
+      <% rows.forEach(function (row) { const st = stateOf(row); %>
+        <tr>
+          <td>
+            <a class="row-title" href="<%= st.editPath %>"><%= row.title %></a>
+            <small class="row-url"><%= row.kind === 'tool' ? 'Tool page · ' : '' %><%= publicPath(row.kind, row.slug) %></small>
+          </td>
+          <td><span class="badge badge--<%= st.hasDraft ? 'changes' : (st.scheduled ? 'scheduled' : (st.published ? 'published' : 'draft')) %>"><%= st.badge %></span></td>
+          <td class="nowrap"><small><%= st.published ? formatDateTime(row.published_at) : 'Saved ' + formatDateTime(row.updated_at) %></small></td>
+          <td class="row-actions"><div class="row-actions__inner">
+            <a class="btn btn--small" href="<%= st.previewPath %>" target="_blank" rel="noopener">Preview</a>
+            <a class="btn btn--small" href="<%= st.editPath %>">Edit</a>
+            <details class="menu">
+              <summary class="btn btn--small">More</summary>
+              <div class="menu__list">
+                <% if (st.livePath) { %><a href="<%= st.livePath %>" target="_blank" rel="noopener">View on site</a><% } %>
+                <% if (st.published) { %>
+                  <form method="post" action="/admin/entries/<%= row.id %>/unpublish" data-confirm="Take &quot;<%= row.title %>&quot; off the site? It stays here as a draft.">
+                    <button type="submit">Unpublish</button>
+                  </form>
+                <% } %>
+                <% if (st.hasDraft) { %>
+                  <form method="post" action="/admin/entries/<%= row.id %>/discard" data-confirm="Throw away the unpublished changes to &quot;<%= row.title %>&quot;?">
+                    <button type="submit">Discard unpublished changes</button>
+                  </form>
+                <% } %>
+                <% if (row.kind !== 'tool') { %>
+                  <form method="post" action="/admin/entries/<%= row.id %>/delete" data-confirm="Delete &quot;<%= row.title %>&quot;? It will be removed from the site.">
+                    <button type="submit" class="danger">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+            </details>
+          </div></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('_bottom') %>
