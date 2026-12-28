@@ -54,6 +54,9 @@
 </footer>
 
 <script src="<%= base %>/js/main.js"></script>
+<% if (locals.blogLayout) { %>
+  <script src="<%= base %>/js/blog.js"></script>
+<% } %>
 <% if (typeof withCalculator !== 'undefined' && withCalculator) { %>
   <script src="<%= base %>/js/calculator.js"></script>
 <% } %>

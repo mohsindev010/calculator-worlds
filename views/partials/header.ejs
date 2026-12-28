@@ -12,8 +12,12 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="<%= base %>/css/style.css" />
+  <% if (locals.blogLayout) { %>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="<%= base %>/css/blog.css" />
+  <% } %>
 </head>
-<body>
+<body<% if (locals.blogLayout) { %> class="blog-page"<% } %>>
 <% if (locals.preview) { %>
 <div class="preview-bar">Preview of the latest saved version (<%= preview.badge %>). <a href="<%= preview.editPath %>">Back to the editor</a></div>
 <% } %>
