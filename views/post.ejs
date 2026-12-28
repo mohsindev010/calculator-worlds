@@ -1,54 +1,112 @@
 <%- include('partials/header') %>
 
-<section class="container page-section">
-  <article class="panel">
-    <div class="post-article">
-      <p class="crumbs">
-        <a href="<%= base %>/">Home</a> / <a href="<%= base %>/blogs/">Blogs</a>
-        <% if (post.category) { %> / <a href="<%= base %><%= post.category.path %>"><%= post.category.name %></a><% } %>
-      </p>
-      <h1 class="page-title"><%= post.title %></h1>
-      <% if (post.description) { %><p class="post-dek"><%= post.description %></p><% } %>
-      <p class="post-meta">
-        <% if (post.author) { %>By <a href="<%= base %><%= post.author.path %>"><%= post.author.name %></a> · <% } %>
-        <%= post.date %>
-      </p>
+<%
+  const src = function (url) { return (url.startsWith('/') ? base : '') + url; };
+  const enc = encodeURIComponent;
+  const prompt = 'Please summarize the article "' + post.title + '", highlight its key takeaways, and explain the most important insights: ' + canonical;
+  const shares = [
+    { icon: 'linkedin', label: 'Share on LinkedIn', href: 'https://www.linkedin.com/sharing/share-offsite/?url=' + enc(canonical) },
+    { icon: 'x', label: 'Share on X (Twitter)', href: 'https://twitter.com/intent/tweet?url=' + enc(canonical) + '&text=' + enc(post.title) },
+    { icon: 'facebook', label: 'Share on Facebook', href: 'https://www.facebook.com/sharer/sharer.php?u=' + enc(canonical) },
+  ];
+  const assistants = [
+    { icon: 'chatgpt', name: 'ChatGPT', href: 'https://chatgpt.com/?q=' + enc(prompt) },
+    { icon: 'perplexity', name: 'Perplexity', href: 'https://www.perplexity.ai/search?q=' + enc(prompt) },
+    { icon: 'claude', name: 'Claude', href: 'https://claude.ai/new?q=' + enc(prompt) },
+  ];
+%>
+<article>
+  <header class="article-hero">
+    <div class="article-hero__inner<%= post.image ? '' : ' article-hero__inner--text' %>">
+      <div class="article-hero__text">
+        <h1><%= post.title %></h1>
+        <% if (post.description) { %><p><%= post.description %></p><% } %>
+      </div>
       <% if (post.image) { %>
-        <img class="post-image" src="<%= (post.image.url.startsWith('/') ? base : '') + post.image.url %>" alt="<%= post.image.alt %>"<% if (post.image.width && post.image.height) { %> width="<%= post.image.width %>" height="<%= post.image.height %>"<% } %> />
+        <div class="article-hero__image">
+          <img src="<%= src(post.image.url) %>" alt="<%= post.image.alt %>"<% if (post.image.width && post.image.height) { %> width="<%= post.image.width %>" height="<%= post.image.height %>"<% } %> />
+        </div>
       <% } %>
-      <div class="post-body"><%- post.html %></div>
+    </div>
+  </header>
+
+  <div class="article-layout">
+    <aside class="article-side">
+      <% if (post.author) { %>
+        <div class="article-author">
+          <% if (post.author.photo) { %><img class="blog-avatar" src="<%= src(post.author.photo) %>" alt="" width="84" height="84" /><% } %>
+          <p class="article-author__name"><a href="<%= base %><%= post.author.path %>"><%= post.author.name %></a></p>
+          <% if (post.author.bio || post.author.role) { %><p class="article-author__bio"><%= post.author.bio || post.author.role %></p><% } %>
+        </div>
+      <% } %>
+
+      <div class="article-sticky">
+      <% if (post.toc.length) { %>
+        <details class="article-toc" id="articleToc" open>
+          <summary>Jump To Section <%- include('partials/icon', { name: 'chevron' }) %></summary>
+          <nav class="article-toc__body" aria-label="Sections in this article" tabindex="0">
+            <ol>
+              <% post.toc.forEach(function (item) { %>
+                <li><a href="#<%= item.id %>"><%= item.text %></a>
+                  <% if (item.children.length) { %>
+                    <ol><% item.children.forEach(function (child) { %><li><a href="#<%= child.id %>"><%= child.text %></a></li><% }) %></ol>
+                  <% } %>
+                </li>
+              <% }) %>
+            </ol>
+          </nav>
+        </details>
+      <% } %>
+
+      <section class="article-share" aria-label="Share and ask AI about this article">
+        <p class="article-share__title">Share article</p>
+        <ul class="article-share__list">
+          <li><button type="button" class="share-btn" data-copy="<%= canonical %>" aria-label="Copy article link"><%- include('partials/icon', { name: 'link' }) %><span class="share-btn__tip" aria-hidden="true">Link copied</span></button></li>
+          <% shares.forEach(function (s) { %>
+            <li><a class="share-btn" href="<%= s.href %>" target="_blank" rel="noopener noreferrer" aria-label="<%= s.label %>"><%- include('partials/icon', { name: s.icon }) %></a></li>
+          <% }) %>
+        </ul>
+        <div class="ask-ai">
+          <p class="ask-ai__title"><%- include('partials/icon', { name: 'sparkle' }) %>Ask AI about this article</p>
+          <p class="ask-ai__text">Get a summary or answers from your favorite assistant.</p>
+          <div class="ask-ai__pills">
+            <% assistants.forEach(function (a) { %>
+              <a class="ai-pill ai-pill--<%= a.icon %>" href="<%= a.href %>" target="_blank" rel="noopener noreferrer"><%- include('partials/icon', { name: a.icon }) %><%= a.name %></a>
+            <% }) %>
+          </div>
+          <button type="button" class="ai-pill ai-pill--copy" data-copy="<%= prompt %>" data-copied-label="Copied"><%- include('partials/icon', { name: 'copy' }) %><span>Copy prompt</span></button>
+        </div>
+        <p class="sr-only" role="status" id="copyStatus"></p>
+      </section>
+      </div>
+    </aside>
+
+    <div class="article-main">
+      <div class="article-body"><%- post.html %></div>
 
       <%- include('partials/faqs', { faqs: post.faqs }) %>
 
       <% if (post.tags.length) { %>
-        <ul class="post-tags">
-          <% post.tags.forEach(function (tag) { %><li><a class="chip" href="<%= base %><%= tag.path %>"><%= tag.name %></a></li><% }) %>
+        <ul class="article-tags">
+          <% post.tags.forEach(function (tag) { %><li><a href="<%= base %><%= tag.path %>">#<%= tag.name %></a></li><% }) %>
         </ul>
       <% } %>
 
-      <% if (post.author) { %>
-        <aside class="author-box">
-          <% if (post.author.photo) { %><img src="<%= (post.author.photo.startsWith('/') ? base : '') + post.author.photo %>" alt="" width="64" height="64" loading="lazy" /><% } %>
-          <div>
-            <p class="author-box__name"><a href="<%= base %><%= post.author.path %>"><%= post.author.name %></a></p>
-            <% if (post.author.role) { %><p class="author-box__role"><%= post.author.role %></p><% } %>
-            <% if (post.author.bio) { %><p class="author-box__bio"><%= post.author.bio %></p><% } %>
-          </div>
-        </aside>
-      <% } %>
+      <p class="article-links">
+        <% if (post.category) { %><a href="<%= base %><%= post.category.path %>"><%- include('partials/icon', { name: 'tags' }) %><%= post.category.name %></a><% } %>
+        <a class="article-links__all" href="<%= base %>/blogs/">All blogs</a>
+      </p>
     </div>
+  </div>
+</article>
 
-    <% if (post.related.length) { %>
-      <section class="related">
-        <h2 class="tool-heading">Related stories</h2>
-        <div class="blog-grid">
-          <% post.related.forEach(function (item) { %><%- include('partials/post-card', { post: item }) %><% }) %>
-        </div>
-      </section>
-    <% } %>
-
-    <p class="page-back"><a class="btn btn--primary" href="<%= base %>/blogs/">Back to all posts</a></p>
-  </article>
-</section>
+<% if (post.related.length) { %>
+  <section class="related-blogs">
+    <h2>Related Blogs</h2>
+    <div class="related-blogs__grid">
+      <% post.related.forEach(function (item) { %><%- include('partials/related-card', { post: item }) %><% }) %>
+    </div>
+  </section>
+<% } %>
 
 <%- include('partials/footer') %>

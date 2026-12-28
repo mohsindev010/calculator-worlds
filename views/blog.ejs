@@ -1,28 +1,31 @@
 <%- include('partials/header') %>
 
-<section class="container page-section">
-  <div class="panel">
-    <% if (heading !== 'Blogs') { %><p class="crumbs"><a href="<%= base %>/">Home</a> / <a href="<%= base %>/blogs/">Blogs</a></p><% } %>
+<% const isIndex = heading === 'Blogs'; %>
+<div class="blog-banner">
+  <h1><%= isIndex ? 'All Blogs' : heading %></h1>
+</div>
+
+<% if ((locals.author && (author.photo || author.role)) || locals.intro) { %>
+  <div class="blog-intro">
     <% if (locals.author && author.photo) { %>
-      <img class="author-photo" src="<%= (author.photo.startsWith('/') ? base : '') + author.photo %>" alt="" width="96" height="96" />
+      <img class="blog-avatar" src="<%= (author.photo.startsWith('/') ? base : '') + author.photo %>" alt="" width="84" height="84" />
     <% } %>
-    <h1 class="page-title"><%= heading %></h1>
-    <% if (locals.author && author.role) { %><p class="author-box__role"><%= author.role %></p><% } %>
-    <% if (locals.intro) { %><p class="muted"><%= intro %></p><% } %>
-    <% if (posts.length) { %>
-      <div class="blog-grid">
-        <% posts.forEach(function (post) { %><%- include('partials/post-card', { post: post }) %><% }) %>
-      </div>
-    <% } else if (heading === 'Blogs') { %>
-      <p class="muted">Check back for guides to everyday calculations, unit conversions, and generators.</p>
-      <section class="content-section">
-        <h2 class="tool-heading">Use a tool now</h2>
-        <p>Browse <a href="<%= base %>/tools/">All Tools</a> to find a calculator, converter, or generator. For help getting started, see <a href="<%= base %>/how-to-use/">How to Use Calculators</a>.</p>
-      </section>
-    <% } else { %>
-      <p class="muted">No stories here yet.</p>
-    <% } %>
+    <% if (locals.author && author.role) { %><p class="blog-intro__role"><%= author.role %></p><% } %>
+    <% if (locals.intro) { %><p><%= intro %></p><% } %>
   </div>
-</section>
+<% } %>
+
+<% if (posts.length) { %>
+  <div class="blog-tiles">
+    <% posts.forEach(function (post) { %><%- include('partials/blog-tile', { post: post }) %><% }) %>
+  </div>
+<% } else if (isIndex) { %>
+  <div class="blog-intro">
+    <p>Check back for guides to everyday calculations, unit conversions, and generators.</p>
+    <p>Browse <a href="<%= base %>/tools/">All Tools</a> to find a calculator, converter, or generator. For help getting started, see <a href="<%= base %>/how-to-use/">How to Use Calculators</a>.</p>
+  </div>
+<% } else { %>
+  <div class="blog-intro"><p>No stories here yet.</p></div>
+<% } %>
 
 <%- include('partials/footer') %>

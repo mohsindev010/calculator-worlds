@@ -1,0 +1,12 @@
+<% const relatedSrc = post.image && (post.image.url.startsWith('/') ? base : '') + post.image.url; %>
+<article class="related-card">
+  <% if (post.image) { %>
+    <a href="<%= base %><%= post.path %>" tabindex="-1" aria-hidden="true"><img class="related-card__image" src="<%= relatedSrc %>" alt="" loading="lazy" /></a>
+  <% } %>
+  <% if (post.author) { %>
+    <p class="related-card__author"><a href="<%= base %><%= post.author.path %>"><%- include('icon', { name: 'user' }) %><%= post.author.name %></a></p>
+  <% } %>
+  <h3 class="related-card__title"><a href="<%= base %><%= post.path %>"><%= post.title %></a></h3>
+  <p class="related-card__date"><%- include('icon', { name: 'calendar' }) %><%= post.date %></p>
+  <a class="related-card__more" href="<%= base %><%= post.path %>" aria-label="Read more: <%= post.title %>">Read more</a>
+</article>

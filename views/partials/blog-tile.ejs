@@ -1,0 +1,12 @@
+<% const tileSrc = post.image && (post.image.cardUrl.startsWith('/') ? base : '') + post.image.cardUrl; %>
+<article class="blog-tile">
+  <% if (post.image) { %><img class="blog-tile__image" src="<%= tileSrc %>" alt="" /><% } %>
+  <% if (post.category) { %>
+    <a class="blog-tile__category" href="<%= base %><%= post.category.path %>"><%- include('icon', { name: 'tags' }) %><%= post.category.name %></a>
+  <% } %>
+  <h2 class="blog-tile__title"><a href="<%= base %><%= post.path %>"><%= post.title %></a></h2>
+  <p class="blog-tile__meta">
+    <% if (post.author) { %><a href="<%= base %><%= post.author.path %>"><%- include('icon', { name: 'user' }) %><%= post.author.name %></a><% } %>
+    <span><%- include('icon', { name: 'calendar' }) %><%= post.date %></span>
+  </p>
+</article>
