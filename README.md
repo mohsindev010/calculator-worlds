@@ -33,6 +33,7 @@ Vercel is connected to this repository. Pushing to `main` updates the live site.
 - `views/admin/`, `public/admin/` - CMS screens, styles and scripts
 - `scripts/migrate.js` - `npm run db:migrate`
 - `api/blog.js` - Vercel function for `/blogs/` and `/media/`
+- `lib/sitemap.js` - `/sitemap.xml` and `/robots.txt`, built live from the content; pages set to noindex are left out
 - `lib/app.js` - the site and CMS as one Express app, mounted by `server.js`
 - `server.js` - local dev server
 - `build.js` - optional static copy of the site (not used by Vercel to serve pages)
