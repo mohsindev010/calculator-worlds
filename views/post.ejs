@@ -20,7 +20,7 @@
     <div class="article-hero__inner<%= post.image ? '' : ' article-hero__inner--text' %>">
       <div class="article-hero__text">
         <h1><%= post.title %></h1>
-        <% if (post.description) { %><p><%= post.description %></p><% } %>
+        <% if (post.intro) { %><p><%- post.intro %></p><% } %>
       </div>
       <% if (post.image) { %>
         <div class="article-hero__image">
@@ -87,9 +87,12 @@
       <%- include('partials/faqs', { faqs: post.faqs }) %>
 
       <% if (post.tags.length) { %>
-        <ul class="article-tags">
-          <% post.tags.forEach(function (tag) { %><li><a href="<%= base %><%= tag.path %>">#<%= tag.name %></a></li><% }) %>
-        </ul>
+        <div class="article-topics">
+          <p class="article-topics__label" id="topicsLabel">Explore topics</p>
+          <ul aria-labelledby="topicsLabel">
+            <% post.tags.forEach(function (tag) { %><li><a href="<%= base %><%= tag.path %>"><span><%= tag.name %></span><%- include('partials/icon', { name: 'arrow' }) %></a></li><% }) %>
+          </ul>
+        </div>
       <% } %>
 
       <p class="article-links">

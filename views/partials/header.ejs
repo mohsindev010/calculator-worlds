@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <% if (locals.siteNoindex || locals.noindex) { %><meta name="robots" content="noindex, nofollow" /><% } %>
+  <% if (locals.noindex) { %><meta name="robots" content="noindex, nofollow" /><% } %>
   <title><%= title %></title>
   <meta name="description" content="<%= locals.description || 'Free online calculators, converters and generators. Fast, accurate and easy to use.' %>" />
   <% if (locals.canonical) { %><link rel="canonical" href="<%= canonical %>" /><% } %>
