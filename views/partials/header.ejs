@@ -7,6 +7,9 @@
   <title><%= title %></title>
   <meta name="description" content="<%= locals.description || 'Free online calculators, converters and generators. Fast, accurate and easy to use.' %>" />
   <% if (locals.canonical) { %><link rel="canonical" href="<%= canonical %>" /><% } %>
+  <link rel="icon" href="<%= base %>/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="<%= base %>/icon-192.png" type="image/png" sizes="192x192" />
+  <link rel="apple-touch-icon" href="<%= base %>/apple-touch-icon.png" />
   <%- locals.jsonLd || '' %>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
